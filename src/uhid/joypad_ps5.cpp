@@ -134,6 +134,13 @@ static void on_uhid_event(std::shared_ptr<PS5JoypadState> state, uhid_event ev, 
     if (report_type == uhid::DS_OUTPUT_REPORT_USB) {
       auto report_usb = (uhid::dualsense_output_report_usb *)ev.u.output.data;
       report = report_usb->common;
+    } else if (report_type != uhid::DS_OUTPUT_REPORT_BT) {
+      /*
+       * Other output reports (e.g. 0x32-0x39 Bluetooth haptics/audio, sent by GE-Proton since 11-13)
+       * don't carry the common state block at this offset: parsing them as 0x31 turns the audio
+       * payload into lightbar colours and trigger effects.
+       */
+      break;
     } else {
       uhid::dualsense_output_report_bt *report_bt = (uhid::dualsense_output_report_bt *)ev.u.output.data;
       /*
